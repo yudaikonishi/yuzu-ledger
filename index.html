@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yuzu Ledger — AI Financial Operations for Global Teams</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display) & Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#091524',
+              'navy-light': '#14253d',
+              accent: '#2563eb',
+              muted: '#64748b',
+              border: '#e2e8f0',
+              bgLight: '#fafafa'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 多言語表示の切り替え定義 */
+    [data-lang="en"] {
+      display: none;
+    }
+
+    html[lang="en"] [data-lang="en"] {
+      display: block;
+    }
+
+    html[lang="en"] span[data-lang="en"],
+    html[lang="en"] a[data-lang="en"] {
+      display: inline;
+    }
+
+    html[lang="en"] [data-lang="ja"] {
+      display: none !important;
+    }
+
+    html[lang="ja"] [data-lang="ja"] {
+      display: block;
+    }
+
+    html[lang="ja"] span[data-lang="ja"],
+    html[lang="ja"] a[data-lang="ja"] {
+      display: inline;
+    }
+
+    html[lang="ja"] [data-lang="en"] {
+      display: none !important;
+    }
+
+    /* Stripe調のクリーンなドット背景パターン */
+    .bg-dot-grid {
+      background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       Yuzu Ledger Motion System
+       Ported from: frontend/src/lib/motion-classes.ts
+                    frontend/tailwind.config.ts
+       Easing: cubic-bezier(0.16, 1, 0.3, 1) — Stripe-style ease-out
+       ═══════════════════════════════════════════════════════════ */
+
+    /* --- Keyframes --- */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0px);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes countUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.3);
+      }
+      50% {
+        box-shadow: 0 0 20px 4px rgba(245, 158, 11, 0.15);
+      }
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes drawLine {
+      from { stroke-dashoffset: 200; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* --- Scroll-triggered reveal base --- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      filter: blur(4px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0px);
+    }
+
+    /* Slide-in variants */
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-30px);
+      filter: blur(4px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-left.revealed {
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0px);
+    }
+
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(30px);
+      filter: blur(4px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-right.revealed {
+      opacity: 1;
+      transform: translateX(0);
+      filter: blur(0px);
+    }
+
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-scale.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* --- Staggered delay utilities (from Dashboard stagger pattern) --- */
+    .stagger-1 { transition-delay: 0.05s; }
+    .stagger-2 { transition-delay: 0.12s; }
+    .stagger-3 { transition-delay: 0.19s; }
+    .stagger-4 { transition-delay: 0.26s; }
+
+    /* --- Card hover-lift (from motion-classes.ts cardHoverLift) --- */
+    .card-lift {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.06),
+                  0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    /* --- Button tactile press (from motion-classes.ts motionActive) --- */
+    .press-scale {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .press-scale:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
+    }
+
+    /* --- Glass nav (from globals.css glass-panel) --- */
+    .glass-nav {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.8);
+      transition: background 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-nav.scrolled {
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04),
+                  0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    /* --- Yuzu glow (from motion-classes.ts stepGlow / neon-yuzu) --- */
+    .yuzu-glow {
+      animation: pulseGlow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* --- Gemini float (applied to the Gemini connector) --- */
+    .gemini-float {
+      animation: floatY 4s ease-in-out infinite;
+    }
+
+    /* --- Hero entrance animation --- */
+    .hero-title {
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: 0.1s;
+      opacity: 0;
+    }
+
+    .hero-sub {
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: 0.3s;
+      opacity: 0;
+    }
+
+    .hero-cta {
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: 0.5s;
+      opacity: 0;
+    }
+
+    .hero-preview {
+      animation: fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: 0.7s;
+      opacity: 0;
+    }
+
+    .hero-tag {
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: 0s;
+      opacity: 0;
+    }
+
+    /* --- Metric counter entrance --- */
+    .metric-count {
+      animation: countUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    .metric-count.revealed {
+      animation: countUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* --- Smooth scrolling --- */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+
+<body class="bg-[#ffffff] text-slate-900 font-sans antialiased overflow-x-hidden">
+
+  <!-- Navigation -->
+  <header id="main-nav" class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-dashed border-slate-200">
+    <!-- relativeを付与し、完全な中央配置を保証するコンテナ -->
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between relative">
+      <div class="flex items-center space-x-2.5">
+        <!-- Minimal Yuzu Logo -->
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Leaf -->
+          <path d="M14 3C15 4 15.5 5 14.5 6.5C13.5 8 12 7 12 7C12 7 12 4.5 14 3Z" fill="#10B981" />
+          <!-- Yuzu Body -->
+          <path
+            d="M12 21C16.9706 21 20 17.5 20 12.5C20 7.5 16.9706 5.5 12 5.5C7.02944 5.5 4 7.5 4 12.5C4 17.5 7.02944 21 12 21Z"
+            fill="#FBBF24" />
+          <!-- Small textures -->
+          <circle cx="9" cy="11" r="0.75" fill="#D97706" />
+          <circle cx="15" cy="13" r="0.75" fill="#D97706" />
+          <circle cx="11" cy="16" r="0.75" fill="#D97706" />
+        </svg>
+        <span class="font-display font-semibold text-lg tracking-tight text-brand-navy">Yuzu Ledger</span>
+      </div>
+
+      <!-- absolute positioning を使用して、画面中央に完全にセンタリング -->
+      <nav
+        class="hidden md:flex items-center space-x-8 text-sm font-medium text-brand-muted absolute left-1/2 -translate-x-1/2">
+        <a href="#pain-points" class="hover:text-brand-navy transition">
+          <span data-lang="ja">課題</span><span data-lang="en">The Friction</span>
+        </a>
+        <a href="#solution" class="hover:text-brand-navy transition">
+          <span data-lang="ja">仕組み</span><span data-lang="en">The Engine</span>
+        </a>
+        <a href="#advantages" class="hover:text-brand-navy transition">
+          <span data-lang="ja">強み</span><span data-lang="en">The Edge</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center space-x-4">
+        <!-- Language Switcher -->
+        <div
+          class="flex items-center space-x-1 bg-slate-100 p-0.5 rounded text-xs font-medium border border-slate-200/50">
+          <button onclick="changeLang('ja')" id="lang-btn-ja" class="px-2.5 py-1 rounded transition-all">JA</button>
+          <button onclick="changeLang('en')" id="lang-btn-en" class="px-2.5 py-1 rounded transition-all">EN</button>
+        </div>
+
+        <a href="#beta"
+          class="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold tracking-wide uppercase bg-brand-navy text-white hover:bg-brand-navy-light transition duration-200">
+          <span data-lang="ja">無料ベータに参加</span>
+          <span data-lang="en">Join Free Beta</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative pt-32 pb-24 md:pt-48 md:pb-36 bg-dot-grid">
+    <!-- Soft out dot background -->
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-white/40 to-white pointer-events-none"></div>
+
+    <div class="relative max-w-5xl mx-auto px-6 text-center">
+      <!-- Tag -->
+      <div class="inline-flex items-center space-x-2 px-3 py-1 bg-slate-50 border border-slate-200/80 mb-8 hero-tag yuzu-glow">
+        <span class="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse"></span>
+        <span class="text-[10px] font-semibold tracking-widest uppercase text-brand-muted">
+          <span data-lang="ja">無料ベータテスター募集中</span>
+          <span data-lang="en">Now Recruiting Beta Users</span>
+        </span>
+      </div>
+
+      <!-- Headline -->
+      <h1
+        class="font-display text-4xl sm:text-6xl md:text-7xl font-light tracking-tight text-brand-navy leading-[1.1] mb-8 hero-title">
+        Launch your beautiful <br>
+        <span class="font-semibold">financial operations for $0.</span>
+      </h1>
+
+      <!-- Sub-headline -->
+      <p class="max-w-2xl mx-auto text-base md:text-lg text-brand-muted font-light leading-relaxed mb-12 hero-sub">
+        <span data-lang="ja">グローバル進出に、手作業の摩擦はいらない。Google DriveとGeminiを直結し、日米の異なる会計基準（US-GAAP /
+          日本の税務）を自動で整理・記帳する、最もスマートな経理の形。</span>
+        <span data-lang="en">No manual friction in global expansion. Seamlessly connect Google Drive and Gemini to
+          automatically reconcile and record dual accounting standards (US GAAP / JP tax rules) — the smartest way of
+          financial operations.</span>
+      </p>
+
+      <!-- Action -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 hero-cta">
+        <a href="#beta"
+          class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 bg-brand-navy text-white font-medium text-sm hover:bg-brand-navy-light transition duration-200 group press-scale">
+          <span data-lang="ja">無料ベータに参加する</span>
+          <span data-lang="en">Apply for Free Beta</span>
+          <svg class="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none"
+            viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+        <span class="text-xs text-brand-muted font-mono">
+          <span data-lang="ja">登録無料・現在 50 チーム限定で受付中</span>
+          <span data-lang="en">No credit card required. Limited to 50 teams.</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Product Preview (Visual Mockup with Multilingual labels) -->
+    <div class="relative max-w-5xl mx-auto px-6 mt-16 md:mt-24">
+      <div class="bg-white border border-slate-200 shadow-xl p-2 md:p-4 rounded-lg hero-preview">
+        <div class="border border-dashed border-slate-200 p-4 md:p-8 bg-slate-50/50">
+          <!-- Window Header -->
+          <div class="flex items-center justify-between border-b border-slate-200/60 pb-4 mb-6">
+            <div class="flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-slate-200"></span>
+              <span class="w-3 h-3 rounded-full bg-slate-200"></span>
+              <span class="w-3 h-3 rounded-full bg-slate-200"></span>
+            </div>
+            <span class="text-xs font-mono text-slate-400">Yuzu Ledger — Live Workspace</span>
+            <div class="w-12"></div>
+          </div>
+
+          <!-- Dashboard Layout grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Document Ingestion -->
+            <div class="lg:col-span-5 border border-slate-200 bg-white p-5 rounded-md">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-mono text-brand-muted uppercase tracking-wider">
+                  <span data-lang="ja">01 / 証憑ドキュメント</span>
+                  <span data-lang="en">01 / Source Document</span>
+                </span>
+                <span
+                  class="px-2 py-0.5 text-[10px] bg-emerald-50 text-emerald-600 font-mono border border-emerald-200">
+                  <span data-lang="ja">自動同期済</span>
+                  <span data-lang="en">AUTO-IMPORTED</span>
+                </span>
+              </div>
+              <div class="border border-dashed border-slate-200 bg-slate-50/50 p-6 rounded text-center flex flex-col items-center justify-center">
+                <!-- 右クリック/メニュー/ドラッグを完全防御したGoogle Driveロゴ -->
+                <div class="mb-3">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Google_Drive_icon_%282020%29.svg" alt="Google Drive" class="w-8 h-8 object-contain pointer-events-none select-none" draggable="false" oncontextmenu="return false;">
+                </div>
+                <p class="text-xs font-medium text-slate-700">Invoice_US_9842.pdf</p>
+                <p class="text-[10px] text-slate-400 mt-1">
+                  <span data-lang="ja">発行元: Stripe Inc. (USD 1,200.00)</span>
+                  <span data-lang="en">Vendor: Stripe Inc. (USD 1,200.00)</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Middle: Connector -->
+            <div class="lg:col-span-2 flex flex-row lg:flex-col items-center justify-center py-4 lg:py-0">
+              <div
+                class="h-[1px] w-full lg:h-12 lg:w-[1px] bg-dashed border-t lg:border-l lg:border-t-0 border-dashed border-slate-300">
+              </div>
+              <div
+                class="px-4 py-2.5 my-2 border border-slate-200 bg-white shadow-md text-xs font-semibold text-brand-navy flex items-center space-x-2 rounded-lg gemini-float yuzu-glow">
+                <!-- Gemini のグラデーションロゴ -->
+                <svg class="w-4 h-4 animate-pulse" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="geminiGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#1A73E8"/>
+                      <stop offset="50%" stop-color="#8AB4F8"/>
+                      <stop offset="100%" stop-color="#C58AF8"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z" fill="url(#geminiGradHeader)" />
+                </svg>
+                <span>Gemini AI</span>
+              </div>
+              <div
+                class="h-[1px] w-full lg:h-12 lg:w-[1px] bg-dashed border-t lg:border-l lg:border-t-0 border-dashed border-slate-300">
+              </div>
+            </div>
+
+            <!-- Right: Double Standard Output -->
+            <div class="lg:col-span-5 border border-slate-200 bg-white p-5 rounded-md">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-mono text-brand-muted uppercase tracking-wider">
+                  <span data-lang="ja">02 / 基準マッピング</span>
+                  <span data-lang="en">02 / Dual Mapping</span>
+                </span>
+                <span class="px-2 py-0.5 text-[10px] bg-brand-accent/10 text-brand-accent font-mono">
+                  <span data-lang="ja">処理完了</span>
+                  <span data-lang="en">RESOLVED</span>
+                </span>
+              </div>
+
+              <div class="space-y-4">
+                <!-- JP Standard -->
+                <div class="p-3 bg-slate-50 border border-slate-100 rounded">
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="text-[10px] font-semibold text-slate-500 font-mono">
+                      <span data-lang="ja">日本国内基準 (JP TAX)</span>
+                      <span data-lang="en">Japan Tax Standard</span>
+                    </span>
+                    <span class="text-xs font-mono text-slate-600">¥186,000</span>
+                  </div>
+                  <div class="flex justify-between text-xs font-mono mt-2 pt-2 border-t border-slate-200/50">
+                    <div><span class="text-brand-muted">借:</span> <span data-lang="ja">広告宣伝費</span><span
+                        data-lang="en">Advertising Exp.</span></div>
+                    <div><span class="text-brand-muted">貸:</span> <span data-lang="ja">未払金 (Stripe)</span><span
+                        data-lang="en">Accounts Payable</span></div>
+                  </div>
+                </div>
+
+                <!-- US Standard -->
+                <div class="p-3 bg-slate-50 border border-slate-100 rounded">
+                  <div class="flex justify-between items-center mb-1">
+                    <span class="text-[10px] font-semibold text-slate-500 font-mono">US-GAAP (米国基準)</span>
+                    <span class="text-xs font-mono text-slate-600">$1,200.00</span>
+                  </div>
+                  <div class="flex justify-between text-xs font-mono mt-2 pt-2 border-t border-slate-200/50">
+                    <div><span class="text-brand-muted">Dr:</span> Marketing Expense</div>
+                    <div><span class="text-brand-muted">Cr:</span> Accounts Payable</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="border-t border-dashed border-slate-200"></div>
+  </div>
+
+  <!-- Pain Points Section -->
+  <section id="pain-points" class="py-24 md:py-36 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
+        <!-- Label Left -->
+        <div class="lg:col-span-4 reveal-left">
+          <span class="text-xs font-mono tracking-widest text-brand-muted uppercase">
+            <span data-lang="ja">01 / 課題と摩擦</span>
+            <span data-lang="en">01 / The Friction</span>
+          </span>
+          <h2 class="font-display text-3xl md:text-4xl font-light text-brand-navy tracking-tight mt-4">
+            <span data-lang="ja">なぜ、日米の経理は<br class="hidden md:block">こんなにも複雑なのか？</span>
+            <span data-lang="en">Why is cross-border<br class="hidden md:block">accounting so complex?</span>
+          </h2>
+          <p class="text-sm text-brand-muted mt-6 leading-relaxed max-w-sm">
+            <span data-lang="ja">米国進出を果たした日本企業を待ち受けるのは、基準・通貨・文化の二重構造。自動化なきオペレーションは、成長のボトルネックになります。</span>
+            <span data-lang="en">What awaits companies expanding into the US is a dual structure of standards,
+              currencies, and business cultures. Operations without automation become immediate growth
+              bottlenecks.</span>
+          </p>
+        </div>
+
+        <!-- Cards Right -->
+        <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Card 1 -->
+          <div class="p-8 border border-slate-200 bg-slate-50/30 flex flex-col justify-between card-lift reveal stagger-1">
+            <div>
+              <div class="w-8 h-8 flex items-center justify-center bg-slate-100 mb-6">
+                <svg class="w-4 h-4 text-brand-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+              </div>
+              <h3 class="text-base font-semibold text-brand-navy mb-3">
+                <span data-lang="ja">基準の「ズレ」を手作業で直す限界</span>
+                <span data-lang="en">The limits of manually reconciling standard gaps</span>
+              </h3>
+              <p class="text-xs text-brand-muted leading-relaxed">
+                <span data-lang="ja">日本の勘定科目と、米国のQuickBooksの科目体系は一致しません。月次決算のたびに、担当者が手動で行う仕訳の組み替えや差額調整が、ミスの温床に。</span>
+                <span data-lang="en">Japanese charts of accounts and US QuickBooks systems do not match. Manual journal
+                  reclassifications and adjustments performed by staff at every month-end are hotbeds for errors.</span>
+              </p>
+            </div>
+            <div class="mt-8 pt-4 border-t border-dashed border-slate-200 flex justify-between items-center">
+              <span class="text-[10px] font-mono text-rose-500 uppercase tracking-wider">
+                <span data-lang="ja">高リスクな二重管理</span>
+                <span data-lang="en">High Risk of Errors</span>
+              </span>
+              <span class="text-[10px] font-mono text-slate-400">US-GAAP vs JP-GAAP</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="p-8 border border-slate-200 bg-slate-50/30 flex flex-col justify-between card-lift reveal stagger-2">
+            <div>
+              <div class="w-8 h-8 flex items-center justify-center bg-slate-100 mb-6">
+                <svg class="w-4 h-4 text-brand-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h3 class="text-base font-semibold text-brand-navy mb-3">
+                <span data-lang="ja">肥大化し、ブラックボックス化するExcel</span>
+                <span data-lang="en">The bloated, black-boxed Excel spreadsheets</span>
+              </h3>
+              <p class="text-xs text-brand-muted leading-relaxed">
+                <span data-lang="ja">属人化された複雑なマクロと、リンク切れのリスクを孕んだ巨大な表計算シート。作成した担当者以外誰も触れない「脆弱なオペレーション」が続きます。</span>
+                <span data-lang="en">Complex, highly personalized macros and giant spreadsheets with broken link risks.
+                  Vulnerable operations continue where no one except the original creator can touch the sheets.</span>
+              </p>
+            </div>
+            <div class="mt-8 pt-4 border-t border-dashed border-slate-200 flex justify-between items-center">
+              <span class="text-[10px] font-mono text-rose-500 uppercase tracking-wider">
+                <span data-lang="ja">属人化の温床</span>
+                <span data-lang="en">Siloed Operations</span>
+              </span>
+              <span class="text-[10px] font-mono text-slate-400">Broken Spreadsheets</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="border-t border-dashed border-slate-200"></div>
+  </div>
+
+  <!-- Solution Section -->
+  <section id="solution" class="py-24 md:py-36 bg-[#fafafa]">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-3xl mb-16 md:mb-24">
+        <span class="text-xs font-mono tracking-widest text-brand-muted uppercase">
+          <span data-lang="ja">02 / 自動化エンジン</span>
+          <span data-lang="en">02 / The Engine</span>
+        </span>
+        <h2 class="font-display text-3xl md:text-5xl font-light text-brand-navy tracking-tight mt-4">
+          <span data-lang="ja">Google Drive と Gemini。<br class="hidden sm:block">繋ぐだけで、すべてが自動化。</span>
+          <span data-lang="en">Google Drive & Gemini.<br class="hidden sm:block">Simply connect, automate
+            everything.</span>
+        </h2>
+        <p class="text-sm text-brand-muted mt-6 leading-relaxed max-w-2xl">
+          <span data-lang="ja">手動の入力や複雑なデータ移行は過去のものです。あなたが普段使っているGoogle
+            Driveに証憑（レシートや請求書）を置くだけ。AIが背景を読み取り、瞬時に正確な仕訳データをアウトプットします。</span>
+          <span data-lang="en">Manual entry and tedious data migrations are a thing of the past. Simply place receipts
+            or invoices into your everyday Google Drive. AI reads the context and outputs pristine journal entries
+            instantly.</span>
+        </p>
+      </div>
+
+      <!-- Steps Block -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Step 1 -->
+        <div class="bg-white border border-slate-200 p-8 card-lift reveal stagger-1">
+          <div class="font-mono text-[10px] tracking-widest text-slate-400 uppercase mb-4">
+            <span data-lang="ja">Step 01 / 自動取り込み</span>
+            <span data-lang="en">Step 01 / Auto-Ingestion</span>
+          </div>
+          <!-- 右クリック/メニュー/ドラッグを完全防御したGoogle Driveロゴ -->
+          <div class="mb-5 flex items-center justify-start">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Google_Drive_icon_%282020%29.svg" alt="Google Drive" class="w-8 h-8 object-contain pointer-events-none select-none" draggable="false" oncontextmenu="return false;">
+          </div>
+          <h3 class="text-lg font-semibold text-brand-navy mb-4">
+            <span data-lang="ja">Driveにドラッグ＆ドロップ</span>
+            <span data-lang="en">Drag & Drop into Drive</span>
+          </h3>
+          <p class="text-xs text-brand-muted leading-relaxed mb-8">
+            <span data-lang="ja">日米の現地チームがGoogle Driveの指定フォルダにPDFや画像をアップロードするだけ。スキャンデータを検知し、即座にAIが読み込みを開始します。</span>
+            <span data-lang="en">Just drop your receipts, card statements, or Stripe logs into your designated folder.
+              Automatically synced instantly.</span>
+          </p>
+          <div class="border border-dashed border-slate-200 bg-slate-50/50 p-4 rounded text-center">
+            <span class="text-[10px] font-mono text-slate-400">
+              <span data-lang="ja">フォルダ連携によるシームレス検知</span>
+              <span data-lang="en">CONNECTING DIRECTLY TO YOUR DRIVE</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-white border border-slate-200 p-8 card-lift reveal stagger-2">
+          <div class="font-mono text-[10px] tracking-widest text-slate-400 uppercase mb-4">
+            <span data-lang="ja">Step 02 / コンテキスト解析</span>
+            <span data-lang="en">Step 02 / Context-Aware Parsing</span>
+          </div>
+          <!-- Geminiのグラデーションロゴ -->
+          <div class="mb-5 flex items-center justify-start">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="geminiGradStep" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1A73E8"/>
+                  <stop offset="35%" stop-color="#8AB4F8"/>
+                  <stop offset="70%" stop-color="#C58AF8"/>
+                  <stop offset="100%" stop-color="#E8F0FE"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z" fill="url(#geminiGradStep)" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-brand-navy mb-4">
+            <span data-lang="ja">Geminiが「取引の文脈」を解析</span>
+            <span data-lang="en">Gemini parses transaction context</span>
+          </h3>
+          <p class="text-xs text-brand-muted leading-relaxed mb-8">
+            <span data-lang="ja">単なる文字認識（OCR）ではありません。Geminiが多言語のドキュメントの背景を理解し、取引の真の意図に合致する科目を高度に推測・マッピングします。</span>
+            <span data-lang="en">Not just typical OCR. Gemini reads receipt metadata and transactional context, ensuring
+              items map accurately to correct, business-logical codes.</span>
+          </p>
+          <div class="border border-dashed border-slate-200 bg-slate-50/50 p-4 rounded text-center">
+            <span class="text-[10px] font-mono text-brand-accent uppercase tracking-wider">
+              <span data-lang="ja">AIコンテキスト推論駆動</span>
+              <span data-lang="en">AI Powered Context Reading</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-white border border-slate-200 p-8 card-lift reveal stagger-3">
+          <div class="font-mono text-[10px] tracking-widest text-slate-400 uppercase mb-4">
+            <span data-lang="ja">Step 03 / 二重帳簿生成</span>
+            <span data-lang="en">Step 03 / Dual-Standard Ledger</span>
+          </div>
+          <!-- Google Sheets カラーロゴ (表格子付き) -->
+          <div class="mb-5 flex items-center justify-start">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-8 h-8">
+              <!-- 背景：緑 -->
+              <path d="M38 18H26V6H12a2 2 0 0 0-2 2v32a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V18z" fill="#0F9D58"/>
+              <!-- 右上のめくれ：明るい緑 -->
+              <path d="M38 18h-12V6l12 12z" fill="#34A853"/>
+              <!-- グリッド（スプレッドシートの表） -->
+              <rect x="14" y="24" width="20" height="12" rx="1" fill="#FFF" />
+              <!-- 表の中の枠線 -->
+              <path d="M20 24v12M28 24v12M14 28h20M14 32h20" stroke="#0F9D58" stroke-width="1.5" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-semibold text-brand-navy mb-4">
+            <span data-lang="ja">日米両基準に最適化してマッピング</span>
+            <span data-lang="en">Perfect mapping for both systems</span>
+          </h3>
+          <p class="text-xs text-brand-muted leading-relaxed mb-8">
+            <span data-lang="ja">1つのインプットから、日本基準（税務）と米国基準（US-GAAP）の双方の仕訳を自動生成。複雑な為替計算もその日のレートで自動処理。</span>
+            <span data-lang="en">Generates accurate dual ledgers for both GAAP systems simultaneously, with daily
+              exchange rates automatically calculated on the spot.</span>
+          </p>
+          <div class="border border-dashed border-slate-200 bg-slate-50/50 p-4 rounded text-center">
+            <span class="text-[10px] font-mono text-emerald-600 uppercase tracking-wider">
+              <span data-lang="ja">エクスポート対応 (CSV/API)</span>
+              <span data-lang="en">Export Ready (CSV/API)</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="border-t border-dashed border-slate-200"></div>
+  </div>
+
+  <!-- Competitive Advantages Section -->
+  <section id="advantages" class="py-24 md:py-36 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-3xl mb-16 md:mb-24">
+        <span class="text-xs font-mono tracking-widest text-brand-muted uppercase">
+          <span data-lang="ja">03 / 選ばれる理由</span>
+          <span data-lang="en">03 / The Edge</span>
+        </span>
+        <h2 class="font-display text-3xl md:text-5xl font-light text-brand-navy tracking-tight mt-4">
+          <span data-lang="ja">他にはない、<br class="hidden sm:block">4つの理由。</span>
+          <span data-lang="en">Four reasons<br class="hidden sm:block">no one else can match.</span>
+        </h2>
+        <p class="text-sm text-brand-muted mt-6 leading-relaxed max-w-2xl">
+          <span data-lang="ja">既存の会計ソフトは「日本国内最適化」か「海外汎用ツール」のどちらか。日米の二重構造を本質的に解決するプロダクトは、まだ存在しませんでした。</span>
+          <span data-lang="en">Existing tools are optimized for either Japan or the global market. No product has fundamentally solved the dual-standard structure between Japan and the US — until now.</span>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Advantage Card 1: GAAP Conversion -->
+        <div class="p-8 border border-slate-200 bg-slate-50/30 flex flex-col justify-between card-lift reveal stagger-1">
+          <div>
+            <div class="flex items-center space-x-2 mb-6">
+              <div class="w-8 h-8 flex items-center justify-center bg-emerald-50 border border-emerald-200">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] bg-emerald-50 text-emerald-600 font-mono border border-emerald-200">
+                <span data-lang="ja">vs 国内会計ソフト</span>
+                <span data-lang="en">vs Domestic Tools</span>
+              </span>
+            </div>
+            <h3 class="text-base font-semibold text-brand-navy mb-3">
+              <span data-lang="ja">「連携」ではなく「変換」を自動化</span>
+              <span data-lang="en">Automated "conversion," not just "integration"</span>
+            </h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              <span data-lang="ja">国内の主要会計ソフトは海外ソフトとのデータ連携を提供しますが、日米の会計基準間の変換・マッピングはユーザー任せ。Yuzu Ledgerは、GAAP間の仕訳ロジックそのものを自動化します。</span>
+              <span data-lang="en">Major domestic accounting tools offer data integration with overseas software, but leave GAAP conversion and mapping to the user. Yuzu Ledger automates the journal entry logic between standards itself.</span>
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-dashed border-slate-200 flex justify-between items-center">
+            <span class="text-[10px] font-mono text-emerald-600 uppercase tracking-wider">
+              <span data-lang="ja">基準間変換を完全自動化</span>
+              <span data-lang="en">Fully Automated Conversion</span>
+            </span>
+            <span class="text-[10px] font-mono text-slate-400">GAAP Mapping Engine</span>
+          </div>
+        </div>
+
+        <!-- Advantage Card 2: End-to-End -->
+        <div class="p-8 border border-slate-200 bg-slate-50/30 flex flex-col justify-between card-lift reveal stagger-2">
+          <div>
+            <div class="flex items-center space-x-2 mb-6">
+              <div class="w-8 h-8 flex items-center justify-center bg-blue-50 border border-blue-200">
+                <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] bg-blue-50 text-blue-600 font-mono border border-blue-200">
+                <span data-lang="ja">vs 多言語OCRツール</span>
+                <span data-lang="en">vs Multilingual OCR</span>
+              </span>
+            </div>
+            <h3 class="text-base font-semibold text-brand-navy mb-3">
+              <span data-lang="ja">OCRの先へ — 仕訳生成まで完結</span>
+              <span data-lang="en">Beyond OCR — complete journal entry generation</span>
+            </h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              <span data-lang="ja">多言語OCRツールはドキュメントを「読む」ことはできますが、正しい勘定科目にマッピングすることはできません。Yuzu LedgerのGemini AIは、取引の文脈を理解し、仕訳生成まで一気通貫で完結します。</span>
+              <span data-lang="en">Multilingual OCR tools can "read" documents but cannot map them to correct account codes. Yuzu Ledger's Gemini AI understands transaction context and completes the entire flow through to journal entry generation.</span>
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-dashed border-slate-200 flex justify-between items-center">
+            <span class="text-[10px] font-mono text-blue-600 uppercase tracking-wider">
+              <span data-lang="ja">読み取りから記帳まで一気通貫</span>
+              <span data-lang="en">End-to-End Processing</span>
+            </span>
+            <span class="text-[10px] font-mono text-slate-400">Context-Aware AI</span>
+          </div>
+        </div>
+
+        <!-- Advantage Card 3: Bilingual -->
+        <div class="p-8 border border-slate-200 bg-slate-50/30 flex flex-col justify-between card-lift reveal stagger-3">
+          <div>
+            <div class="flex items-center space-x-2 mb-6">
+              <div class="w-8 h-8 flex items-center justify-center bg-amber-50 border border-amber-200">
+                <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] bg-amber-50 text-amber-600 font-mono border border-amber-200">
+                <span data-lang="ja">vs 単一言語プロダクト</span>
+                <span data-lang="en">vs Monolingual Products</span>
+              </span>
+            </div>
+            <h3 class="text-base font-semibold text-brand-navy mb-3">
+              <span data-lang="ja">翻訳ではない、真のバイリンガル設計</span>
+              <span data-lang="en">True bilingual design, not translation</span>
+            </h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              <span data-lang="ja">日本の会計ソフトは日本語中心、グローバルツールは英語中心。Yuzu Ledgerは、日米の会計を身をもって学ぶバイリンガルの創業者がゼロから設計。どちらの言語も「翻訳」ではなく、ネイティブです。</span>
+              <span data-lang="en">Japanese tools center on Japanese; global tools center on English. Yuzu Ledger was designed from scratch by a bilingual founder studying both systems firsthand. Both languages are native, not translated.</span>
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-dashed border-slate-200 flex justify-between items-center">
+            <span class="text-[10px] font-mono text-amber-600 uppercase tracking-wider">
+              <span data-lang="ja">日英ネイティブ対応</span>
+              <span data-lang="en">Native JP/EN Support</span>
+            </span>
+            <span class="text-[10px] font-mono text-slate-400">Bilingual by Design</span>
+          </div>
+        </div>
+
+        <!-- Advantage Card 4: Zero Outsourcing Cost -->
+        <div class="p-8 border border-slate-200 bg-slate-50/30 flex flex-col justify-between card-lift reveal stagger-4">
+          <div>
+            <div class="flex items-center space-x-2 mb-6">
+              <div class="w-8 h-8 flex items-center justify-center bg-violet-50 border border-violet-200">
+                <svg class="w-4 h-4 text-violet-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] bg-violet-50 text-violet-600 font-mono border border-violet-200">
+                <span data-lang="ja">vs 外注・税理士事務所</span>
+                <span data-lang="en">vs Outsourcing Firms</span>
+              </span>
+            </div>
+            <h3 class="text-base font-semibold text-brand-navy mb-3">
+              <span data-lang="ja">専門家の知見 × AIの速度で、外注コストをゼロに</span>
+              <span data-lang="en">Expert knowledge × AI speed, zero outsourcing cost</span>
+            </h3>
+            <p class="text-xs text-brand-muted leading-relaxed">
+              <span data-lang="ja">会計の専門知識をAIに組み込むことで、税理士事務所への二重帳簿作成の外注（月$2,000〜$5,000）を内製化。人間以上の精度とスピードを、$0で実現します。</span>
+              <span data-lang="en">By embedding accounting expertise into AI, we internalize dual-ledger creation previously outsourced to CPA firms ($2,000-5,000/month). Achieve superhuman accuracy and speed for $0.</span>
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-dashed border-slate-200 flex justify-between items-center">
+            <span class="text-[10px] font-mono text-violet-600 uppercase tracking-wider">
+              <span data-lang="ja">外注費を完全に内製化</span>
+              <span data-lang="en">Full In-House Automation</span>
+            </span>
+            <span class="text-[10px] font-mono text-slate-400">$0 Operating Cost</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impact Metrics Section -->
+  <section class="py-16 md:py-24 bg-brand-navy">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-12">
+        <span class="text-xs font-mono tracking-widest text-slate-400 uppercase">
+          <span data-lang="ja">期待される導入効果</span>
+          <span data-lang="en">Projected Impact</span>
+        </span>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4" id="metrics-grid">
+        <!-- Metric 1: Hours Saved -->
+        <div class="text-center">
+          <div class="font-display text-4xl md:text-5xl font-light text-white tracking-tight">
+            40<span class="text-lg text-slate-400 ml-1">
+              <span data-lang="ja">時間</span>
+              <span data-lang="en">hrs</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-center space-x-2 mt-2 mb-1">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+            <span class="text-emerald-400 font-mono text-sm font-semibold">→ 0</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            <span data-lang="ja">月次の手作業を削減</span>
+            <span data-lang="en">Monthly manual work eliminated</span>
+          </p>
+        </div>
+        <!-- Metric 2: Error Reduction -->
+        <div class="text-center">
+          <div class="font-display text-4xl md:text-5xl font-light text-white tracking-tight">99<span class="text-lg text-slate-400 ml-1">%</span></div>
+          <div class="flex items-center justify-center mt-2 mb-1">
+            <span class="text-emerald-400 font-mono text-sm font-semibold">
+              <span data-lang="ja">ミス削減</span>
+              <span data-lang="en">Error reduction</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            <span data-lang="ja">AI推論による自動分類</span>
+            <span data-lang="en">AI-powered auto-classification</span>
+          </p>
+        </div>
+        <!-- Metric 3: Close Cycle -->
+        <div class="text-center">
+          <div class="font-display text-4xl md:text-5xl font-light text-white tracking-tight">
+            5<span class="text-lg text-slate-400 ml-1">
+              <span data-lang="ja">日→1日</span>
+              <span data-lang="en">d → 1d</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-center mt-2 mb-1">
+            <span class="text-emerald-400 font-mono text-sm font-semibold">80%
+              <span data-lang="ja"> 短縮</span>
+              <span data-lang="en"> faster</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            <span data-lang="ja">月次決算クロージング</span>
+            <span data-lang="en">Monthly close cycle</span>
+          </p>
+        </div>
+        <!-- Metric 4: Zero Cost -->
+        <div class="text-center">
+          <div class="font-display text-4xl md:text-5xl font-light text-white tracking-tight">$0</div>
+          <div class="flex items-center justify-center mt-2 mb-1">
+            <span class="text-emerald-400 font-mono text-sm font-semibold">
+              <span data-lang="ja">導入コスト</span>
+              <span data-lang="en">Setup cost</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            <span data-lang="ja">ベータ期間中は完全無料</span>
+            <span data-lang="en">Free during beta period</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="border-t border-dashed border-slate-200"></div>
+  </div>
+
+  <!-- About the Founder Section -->
+  <section id="founder" class="py-24 md:py-36 bg-white">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left: Portrait with Mountain Background -->
+        <div class="lg:col-span-5 flex justify-center reveal-left">
+          <div class="relative w-full max-w-sm rounded-2xl overflow-hidden border border-slate-200 shadow-lg">
+            <!-- 
+              画像の比率と空のカット位置を調整：
+              顔写真はh-[520px]の縦長比率を保ち、object-[center_62%]を設定。
+              これにより高すぎる青空部分をトリミングし、
+              ご本人の清潔感ある表情と、背後のティトン山脈が最大限に大きく綺麗に写り込みます。
+              また、画像保護処理（ pointer-events-none, draggable=false, oncontextmenu ）を施し、
+              右クリックや保存を無効化しています。
+            -->
+            <img src="yudai.jpg" alt="Yudai Konishi - Founder of Yuzu Ledger"
+              class="w-full h-[520px] object-cover object-[center_62%] pointer-events-none select-none"
+              draggable="false"
+              oncontextmenu="return false;">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent"></div>
+          </div>
+        </div>
+
+        <!-- Right: Background / Passion & Introduction -->
+        <div class="lg:col-span-7 space-y-6 reveal-right">
+          <div class="space-y-2">
+            <span class="text-xs font-mono tracking-widest text-brand-muted uppercase">
+              <span data-lang="ja">製作者紹介</span>
+              <span data-lang="en">MEET THE FOUNDER</span>
+            </span>
+            <h2 class="font-display text-2xl md:text-3xl font-semibold text-brand-navy">
+              小西 雄大 <span class="text-lg md:text-xl font-normal text-slate-500 font-sans ml-1">Yudai Konishi</span>
+            </h2>
+            <p class="text-xs font-mono text-brand-accent uppercase tracking-wider">
+              Founder of Yuzu Ledger <span class="text-slate-300 mx-1">|</span> Accounting Student at Brigham Young University
+            </p>
+          </div>
+
+          <div class="text-sm text-brand-muted leading-relaxed space-y-4">
+            <p data-lang="ja">
+              Yuzu Ledgerは、日本からアメリカへ進出する企業の皆様が、経理のストレスから解放され、本来のビジネスに集中できる環境を作るために開発されました。私自身、現在アメリカの大学で会計を専攻する学生として、日米の会計基準の複雑さを言語と文化を身にしみこませながら学んでいます。このツールを通じて、皆さんの挑戦を技術の力でサポートしたいと考えています。
+            </p>
+            <p data-lang="en">
+              Yuzu Ledger was developed to liberate companies expanding from Japan to the United States from the stress of bookkeeping, allowing them to focus entirely on their core business. As an accounting student at BYU, I am currently learning the complexities of US and Japanese accounting standards firsthand while immersing myself in the language and culture. Through this tool, I want to support your global challenges with the power of technology.
+            </p>
+          </div>
+
+          <!-- Quick BYU Highlight Badge -->
+          <div class="pt-4 flex items-center space-x-3 text-xs text-slate-500 border-t border-dashed border-slate-200">
+            <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span data-lang="ja">現在アメリカ・ユタ州のブリガムヤング大学（BYU）にて会計学を専攻中。</span>
+            <span data-lang="en">Currently studying Accounting at Brigham Young University in Utah, USA.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Divider -->
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="border-t border-dashed border-slate-200"></div>
+  </div>
+
+  <!-- CTA Section -->
+  <section id="beta" class="py-24 md:py-36 bg-white relative">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+      <span class="text-xs font-mono tracking-widest text-brand-muted uppercase">
+        <span data-lang="ja">04 / ベータ応募</span>
+        <span data-lang="en">04 / Get Started</span>
+      </span>
+      <h2 class="font-display text-3xl md:text-5xl font-light text-brand-navy tracking-tight mt-6 mb-8">
+        <span data-lang="ja">日米の壁を超える経理体験を、<br class="hidden sm:block">今すぐゼロ円で。</span>
+        <span data-lang="en">Cross-border operations,<br class="hidden sm:block">launched for $0.</span>
+      </h2>
+      <p class="text-sm text-brand-muted font-light leading-relaxed max-w-xl mx-auto mb-12">
+        <span data-lang="ja">私たちは現在、クローズドベータテストを実施しています。手動の組替作業をなくし、財務の透明性を手に入れたい企業の応募をお待ちしております。</span>
+        <span data-lang="en">We are currently running a private closed beta. If you are ready to eliminate manual
+          reconciliations and establish clear, double-standard financials, sign up today.</span>
+      </p>
+
+      <!-- Minimal Form -->
+      <div class="max-w-md mx-auto reveal">
+        <form id="beta-form" class="flex flex-col sm:flex-row gap-2">
+          <input id="email-input" type="email" name="email" required placeholder="Work email address"
+            class="w-full px-4 py-3 border border-slate-300 rounded-none focus:outline-none focus:border-brand-navy text-sm font-sans placeholder-slate-400">
+          <button type="submit"
+            class="px-6 py-3 bg-brand-navy text-white text-xs font-semibold uppercase tracking-wider hover:bg-brand-navy-light transition duration-200 whitespace-nowrap press-scale">
+            <span data-lang="ja">申し込む</span>
+            <span data-lang="en">Apply Now</span>
+          </button>
+        </form>
+        <p class="text-[11px] text-slate-400 mt-3 text-left sm:text-center">
+          <span data-lang="ja">※ 応募枠に限りがございます。審査のうえ順次ご案内いたします。</span>
+          <span data-lang="en">*Slots are limited. We will contact you upon review.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-dashed border-slate-200 bg-white py-12">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center space-x-2.5">
+        <!-- Minimal Yuzu Logo -->
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 3C15 4 15.5 5 14.5 6.5C13.5 8 12 7 12 7C12 7 12 4.5 14 3Z" fill="#10B981" />
+          <path
+            d="M12 21C16.9706 21 20 17.5 20 12.5C20 7.5 16.9706 5.5 12 5.5C7.02944 5.5 4 7.5 4 12.5C4 17.5 7.02944 21 12 21Z"
+            fill="#FBBF24" />
+        </svg>
+        <span class="font-display font-semibold text-sm tracking-tight text-brand-navy">Yuzu Ledger</span>
+      </div>
+      <p class="text-xs text-brand-muted font-mono text-center md:text-right">
+        <span data-lang="ja">&copy; 2026 Yuzu Ledger. 個人開発者によって丁寧に運営・保守されています。</span>
+        <span data-lang="en">&copy; 2026 Yuzu Ledger. Built and operated independently.</span>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    function changeLang(lang) {
+      document.documentElement.lang = lang;
+
+      const btnJa = document.getElementById('lang-btn-ja');
+      const btnEn = document.getElementById('lang-btn-en');
+
+      if (lang === 'ja') {
+        btnJa.className = 'px-2.5 py-1 rounded bg-white text-slate-900 shadow-sm transition-all';
+        btnEn.className = 'px-2.5 py-1 rounded text-slate-500 hover:text-slate-900 transition-all';
+      } else {
+        btnEn.className = 'px-2.5 py-1 rounded bg-white text-slate-900 shadow-sm transition-all';
+        btnJa.className = 'px-2.5 py-1 rounded text-slate-500 hover:text-slate-900 transition-all';
+      }
+    }
+
+    // デフォルト言語の設定
+    changeLang('ja');
+  </script>
+
+  <script>
+    document.getElementById('beta-form').addEventListener('submit', function (event) {
+      // 1. 画面が別のページに飛ぶのを防ぐ
+      event.preventDefault();
+
+      // 2. 入力されたメールアドレスを取得する
+      const emailValue = document.getElementById('email-input').value;
+
+      // ★ 現在の言語が日本語かどうかを判定（エラー時にも使えるように一番上で定義します）
+      const isJa = document.documentElement.lang === 'ja';
+
+      // 3. 裏側でn8nにデータを送信する
+      fetch('https://yudai1231.app.n8n.cloud/webhook/beta-application', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: emailValue })
+      }).then(response => {
+        // 4. 成功したら言語ごとのアラートを出し、入力欄を空にする
+        alert(isJa ? 'ご応募ありがとうございます。詳細をご案内するメールをお送りいたします。' : 'Thank you for applying. We will contact you soon with the details.');
+        document.getElementById('email-input').value = '';
+      }).catch(error => {
+        // 5. エラー時も言語ごとに切り替えてアラートを出す
+        alert(isJa ? 'エラーが発生しました。もう一度お試しください。' : 'An error occurred. Please try again.');
+      });
+    });
+  </script>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════
+       Yuzu Ledger Motion System — Runtime
+       Ported from: framer-motion AnimatePresence + IntersectionObserver
+       ═══════════════════════════════════════════════════════ */
+
+    // 1. Scroll-triggered reveal (IntersectionObserver)
+    //    Mirrors the Dashboard's staggered entrance animation
+    document.addEventListener('DOMContentLoaded', function () {
+      const revealElements = document.querySelectorAll(
+        '.reveal, .reveal-left, .reveal-right, .reveal-scale'
+      );
+
+      const observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        {
+          threshold: 0.12,
+          rootMargin: '0px 0px -40px 0px',
+        }
+      );
+
+      revealElements.forEach(function (el) {
+        observer.observe(el);
+      });
+
+      // 2. Metrics counter animation on scroll
+      const metricsGrid = document.getElementById('metrics-grid');
+      if (metricsGrid) {
+        const metricItems = metricsGrid.children;
+        const metricsObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                Array.from(metricItems).forEach(function (item, index) {
+                  item.style.animation = 'countUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                  item.style.animationDelay = (index * 0.12) + 's';
+                  item.style.opacity = '0';
+                });
+                metricsObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.3 }
+        );
+        metricsObserver.observe(metricsGrid);
+      }
+
+      // 3. Glass nav scroll effect
+      //    Mirrors the Dashboard's glass-panel behavior
+      var nav = document.getElementById('main-nav');
+      if (nav) {
+        var lastScroll = 0;
+        window.addEventListener('scroll', function () {
+          var currentScroll = window.pageYOffset;
+          if (currentScroll > 20) {
+            nav.classList.add('scrolled');
+          } else {
+            nav.classList.remove('scrolled');
+          }
+          lastScroll = currentScroll;
+        }, { passive: true });
+      }
+
+      // 4. Smooth active nav highlight
+      var navLinks = document.querySelectorAll('nav a[href^="#"]');
+      var sections = [];
+      navLinks.forEach(function (link) {
+        var id = link.getAttribute('href').slice(1);
+        var section = document.getElementById(id);
+        if (section) sections.push({ link: link, section: section });
+      });
+
+      if (sections.length > 0) {
+        var sectionObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              var matchedNav = sections.find(function (s) {
+                return s.section === entry.target;
+              });
+              if (matchedNav) {
+                if (entry.isIntersecting) {
+                  navLinks.forEach(function (l) {
+                    l.classList.remove('text-brand-navy');
+                    l.classList.add('text-brand-muted');
+                  });
+                  matchedNav.link.classList.remove('text-brand-muted');
+                  matchedNav.link.classList.add('text-brand-navy');
+                }
+              }
+            });
+          },
+          { threshold: 0.3, rootMargin: '-80px 0px -40% 0px' }
+        );
+
+        sections.forEach(function (s) {
+          sectionObserver.observe(s.section);
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
